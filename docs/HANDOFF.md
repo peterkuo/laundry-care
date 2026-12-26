@@ -49,3 +49,11 @@
 
 - **Local 清單（`webApps.html`）**：本機驗收完成後透過 `node tools/catalog.mjs --add laundry-care "洗標速查表"` 與 `--refresh` 登記。
 - **GitHub 公開目錄（`webApps`）**：待 GH 發布員上線後統一投遞 `directory-queue`（`Beta` 標籤）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T17:22:31.632Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/laundry-care（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/laundry-care/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs laundry-care --sync --queue` 投遞至 `webApps` 待合批收錄。

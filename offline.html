@@ -1,0 +1,3258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="description" content="Instant offline laundry care symbol lookup. Pick icons by wash, bleach, dry, iron, or dry clean to read full care instructions with zero camera errors or subscriptions.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Laundry Symbols — Care Label Quick Lookup">
+  <meta property="og:description" content="Pick clothing care-tag symbols by category for instant, offline washing, drying, ironing, and dry-cleaning instructions.">
+  <title>Laundry Symbols</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f6f4ee;
+  --surface: #fffefb;
+  --surface-soft: #eeebe2;
+  --ink: #252a2e;
+  --muted: #586067;
+  --accent: #2b4c65;
+  --accent-ink: #fdfcfa;
+  --accent-soft: #e6edf2;
+  --line: #ddd8cc;
+  --line-strong: #c8c1b2;
+  --safe: #2b5d46;
+  --safe-bg: #e7f0eb;
+  --gentle: #2b4c65;
+  --gentle-bg: #e6edf2;
+  --caution: #825314;
+  --caution-bg: #f7efe1;
+  --avoid: #8c342e;
+  --avoid-bg: #f7e8e6;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(18px, 3svh, 40px); }
+}
+@media (max-height: 520px) {
+  :root { --top-gap: 14px; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right, 0px))
+    max(20px, env(safe-area-inset-bottom, 0px))
+    max(14px, env(safe-area-inset-left, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.shell {
+  width: min(100%, 70rem);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: clamp(1.12rem, 2.8vw, 1.38rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.version-row {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.byline { opacity: 0.85; }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+button, select, input[type="text"], #offline {
+  font: inherit;
+  color: inherit;
+  min-height: var(--tap-min);
+  border-radius: var(--radius-sm);
+}
+
+button, #offline {
+  min-width: var(--tap-min);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+
+button:hover, #offline:hover { border-color: var(--line-strong); background: var(--surface-soft); }
+button:active, #offline:active { transform: translateY(1px); filter: brightness(0.95); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#langQuick {
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  white-space: nowrap;
+  background: var(--surface-soft);
+  border-color: transparent;
+}
+
+#help {
+  width: 44px;
+  font-weight: 700;
+  font-size: 1rem;
+  background: var(--surface-soft);
+  border-color: transparent;
+}
+
+/* Workspace layout */
+.workspace {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "tag"
+    "picker"
+    "detail";
+}
+
+@media (min-width: 900px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1.18fr) minmax(320px, 0.92fr);
+    grid-template-areas:
+      "tag tag"
+      "picker detail";
+    align-items: start;
+    gap: 18px;
+  }
+  .detail-panel {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+/* Stitched fabric care label strip */
+.tag-panel {
+  grid-area: tag;
+  background: var(--surface);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius);
+  padding: 10px 12px 12px;
+}
+
+.tag-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.tag-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tag-subtitle {
+  font-size: 0.8rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.label-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tag-slot {
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 4px;
+  min-height: 68px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  min-width: 0;
+  width: 100%;
+}
+
+.tag-slot svg {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  color: var(--ink);
+}
+
+.tag-slot.is-empty svg {
+  color: var(--line-strong);
+}
+
+.tag-slot .slot-cat {
+  font-size: 0.68rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  line-height: 1.2;
+}
+
+.tag-slot.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.tag-slot.is-avoid svg { color: var(--avoid); }
+
+@media (min-width: 900px) {
+  .label-strip { gap: 10px; }
+  .tag-slot { flex-direction: row; justify-content: center; gap: 10px; min-height: 60px; padding: 8px 10px; }
+  .tag-slot svg { width: 38px; height: 38px; }
+  .tag-slot .slot-cat { font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+}
+
+/* Picker pane */
+.picker-panel {
+  grid-area: picker;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cat-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--surface-soft);
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.cat-tab {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 600px) {
+  .cat-tab {
+    flex-direction: row;
+    font-size: 0.88rem;
+    gap: 6px;
+    padding: 8px 6px;
+  }
+}
+
+.cat-tab svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.cat-tab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #00000014;
+}
+
+/* Symbol Grid */
+.symbol-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.group-title {
+  margin: 2px 2px -4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .grid-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+.sym-card {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 6px 8px;
+  min-height: 92px;
+  min-width: 0;
+  width: 100%;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: center;
+}
+
+.sym-card svg {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.sym-card .sym-name {
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.sym-card[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.sym-card.verdict-avoid[aria-pressed="true"] {
+  border-color: var(--avoid);
+  background: var(--avoid-bg);
+  color: var(--avoid);
+  box-shadow: 0 0 0 1px var(--avoid);
+}
+
+/* Presets strip */
+.presets-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.presets-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.preset-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid transparent;
+}
+
+@media (max-width: 899px) {
+  .preset-btn { min-height: 44px; }
+}
+
+.preset-btn.is-active {
+  background: var(--surface);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Detail panel */
+.detail-panel {
+  grid-area: detail;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.detail-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.detail-glyph {
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+
+.detail-glyph svg {
+  width: 68px;
+  height: 68px;
+}
+
+.detail-glyph.verdict-avoid { color: var(--avoid); background: var(--avoid-bg); border-color: #e4c7c4; }
+.detail-glyph.verdict-caution { color: var(--caution); background: var(--caution-bg); border-color: #e6d5b8; }
+
+.detail-heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.detail-heading h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.verdict-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.verdict-badge.safe { background: var(--safe-bg); color: var(--safe); }
+.verdict-badge.gentle { background: var(--gentle-bg); color: var(--gentle); }
+.verdict-badge.caution { background: var(--caution-bg); color: var(--caution); }
+.verdict-badge.avoid { background: var(--avoid-bg); color: var(--avoid); }
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.meta-chip {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-soft);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-summary {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.detail-tip {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--muted);
+  background: var(--bg);
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-inline-start: 3px solid var(--accent);
+}
+
+/* Wash cycle bar modifier */
+.cycle-modifier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.cycle-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.cycle-pills {
+  display: flex;
+  gap: 6px;
+}
+
+.cycle-pills button {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--surface-soft);
+  border-color: transparent;
+}
+
+.cycle-pills button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Actions row — single visual focus */
+.action-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: #233f54;
+  border-color: #233f54;
+}
+
+.btn-quiet {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+/* Saved Tags & JSON Backup */
+.closet-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.closet-panel summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  min-height: 48px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.closet-panel summary::-webkit-details-marker { display: none; }
+
+.count-pill {
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-soft);
+  color: var(--muted);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.closet-body {
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.save-form {
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.save-form input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  padding: 8px 12px;
+  font-size: 0.94rem;
+}
+
+.saved-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.saved-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.saved-load {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  border: 0;
+  background: transparent;
+  padding: 4px 6px;
+  text-align: start;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.saved-load:hover { background: var(--surface-soft); }
+
+.saved-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.saved-mini-icons {
+  display: flex;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.saved-mini-icons svg { width: 18px; height: 18px; }
+
+.saved-del {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--avoid);
+  font-size: 1.1rem;
+}
+
+.saved-empty {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.backup-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.backup-row button {
+  flex: 1;
+  font-size: 0.84rem;
+  background: var(--surface-soft);
+  border-color: transparent;
+}
+
+/* Help dialog */
+dialog {
+  color: var(--ink);
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop { background: #1e242859; }
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.dialog-head h2 { margin: 0; font-size: 1.15rem; }
+
+#close {
+  width: 44px;
+  font-size: 1.35rem;
+  background: var(--surface-soft);
+  border-color: transparent;
+}
+
+.help-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.help-lang-row label { font-weight: 600; font-size: 0.92rem; }
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: 65%;
+  white-space: nowrap;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  padding: 6px 10px;
+  font-size: 0.94rem;
+}
+
+.help-section p {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+h3 { margin: 14px 0 4px; font-size: 0.95rem; }
+dialog p { margin-top: 4px; font-size: 0.9rem; line-height: 1.5; }
+
+#update[hidden] { display: none; }
+#update {
+  width: 100%;
+  margin-top: 8px;
+  background: var(--surface-soft);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+#offline {
+  display: flex;
+  width: 100%;
+  margin-top: 10px;
+  background: var(--surface-soft);
+  border-color: transparent;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+#versions {
+  margin-block: 14px;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 10px; font-size: 0.88rem; }
+.current-version { font-weight: 600; font-size: 0.9rem; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.82rem; color: var(--muted); }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a, #allVersions {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface-soft); color: var(--ink); text-decoration: none;
+  padding: 8px 12px; border-radius: 10px; min-height: 44px; min-width: 48px; border: 0;
+}
+#allVersions { width: 100%; margin-top: 6px; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 12px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
+
+/* Top-layer Toast with optional Undo */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  text-align: center;
+  box-shadow: 0 8px 24px #00000038;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+
+#toast:not(:popover-open):not(.show) {
+  display: none;
+}
+
+#toast:popover-open, #toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#toastUndo {
+  min-height: 38px;
+  min-width: 44px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid #ffffff55;
+  background: #ffffff1f;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.84rem;
+}
+
+#toastUndo:hover { background: #ffffff33; }
+
+/* RTL adjustments */
+[dir="rtl"] .saved-load { text-align: right; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1 id="appTitle">Laundry Symbols</h1>
+        <p class="version-row" dir="ltr"><span id="version">v001 · Beta</span> <span class="byline">by TaiOne</span></p>
+      </div>
+      <div class="header-actions">
+        <button id="langQuick" type="button" aria-label="Switch language">繁中</button>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="tag-panel" aria-labelledby="tagHeading">
+        <div class="tag-head">
+          <span id="tagHeading" class="tag-label" data-ui="yourTag">Your care label</span>
+          <span id="tagSubtitle" class="tag-subtitle"></span>
+        </div>
+        <div id="labelStrip" class="label-strip" role="group" aria-label="Selected care symbols"></div>
+      </section>
+
+      <section class="picker-panel" aria-label="Symbol lookup">
+        <div id="categoryTabs" class="cat-tabs" role="tablist" aria-label="Care symbol categories"></div>
+        <div id="symbolGrid" class="symbol-grid" role="tabpanel" aria-live="polite"></div>
+
+        <div class="presets-bar">
+          <span class="presets-label" data-ui="presetsTitle">Examples</span>
+          <div id="presetList" class="preset-list"></div>
+        </div>
+      </section>
+
+      <aside class="detail-panel" aria-live="polite">
+        <article id="detailCard" class="detail-card">
+          <div class="detail-top">
+            <div id="detailGlyph" class="detail-glyph"></div>
+            <div class="detail-heading">
+              <span id="detailVerdict" class="verdict-badge"></span>
+              <h2 id="detailName"></h2>
+              <div id="detailMeta" class="detail-meta"></div>
+            </div>
+          </div>
+          <p id="detailSummary" class="detail-summary"></p>
+          <p id="detailTip" class="detail-tip"></p>
+
+          <div id="cycleModifier" class="cycle-modifier" hidden>
+            <span class="cycle-label" data-ui="cycleLabel">Tub bars</span>
+            <div class="cycle-pills" role="group" aria-label="Wash cycle intensity">
+              <button id="bar0" type="button" data-bars="0" data-ui="cycleNormal">Normal</button>
+              <button id="bar1" type="button" data-bars="1" data-ui="cycleGentle">1 bar</button>
+              <button id="bar2" type="button" data-bars="2" data-ui="cycleDelicate">2 bars</button>
+            </div>
+          </div>
+        </article>
+
+        <div class="action-row">
+          <button id="copyGuide" type="button" class="btn-primary" data-ui="copyGuide">Copy care guide</button>
+          <button id="shareLabel" type="button" data-ui="share">Share</button>
+          <button id="clearLabel" type="button" class="btn-quiet" data-text="clear">Clear</button>
+        </div>
+
+        <details id="closetPanel" class="closet-panel">
+          <summary>
+            <span data-ui="savedTitle">Saved tags</span>
+            <span id="savedCount" class="count-pill">0</span>
+          </summary>
+          <div class="closet-body">
+            <form id="saveForm" class="save-form">
+              <input id="garmentName" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Navy coat">
+              <button type="submit" data-ui="saveTag">Save tag</button>
+            </form>
+            <ul id="savedList" class="saved-list"></ul>
+            <p id="savedEmpty" class="saved-empty" data-ui="savedEmpty">Save a garment label here to check it again offline.</p>
+            <div class="backup-row">
+              <button id="exportJson" type="button" data-ui="exportJson">Export JSON</button>
+              <button id="importJsonBtn" type="button" data-ui="importJson">Import JSON</button>
+              <input id="importJsonFile" type="file" accept=".json,application/json" hidden>
+            </div>
+          </div>
+        </details>
+      </aside>
+    </main>
+  </div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <div class="help-section">
+      <p data-ui="helpIntro"></p>
+      <p data-ui="helpDecoder"></p>
+      <p data-ui="helpBackup"></p>
+      <p data-ui="helpBeta"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=laundry-care&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-ui="otherApps">Explore more apps by TaiOne ↗</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" hidden data-ui="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// Standardized ISO 3758 / GINETEX care symbols with US dot/temp equivalences.
+// Pure inline SVG generator — zero external assets, uniform stroke weight.
+(() => {
+  const S = 'stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+
+  function tub(inner, bars = 0) {
+    const b1 = bars >= 1 ? '<path d="M16 51.5 H48" ' + S + '/>' : '';
+    const b2 = bars >= 2 ? '<path d="M18 57 H46" ' + S + '/>' : '';
+    return (
+      '<path d="M9 17 L14.5 44.5 Q15 46.5 17.5 46.5 H46.5 Q49 46.5 49.5 44.5 L55 17" ' + S + '/>' +
+      '<path d="M11 22.5 Q16.2 19 21.5 22.5 T32 22.5 T42.5 22.5 T53 22.5" ' + S + ' stroke-width="2.2"/>' +
+      inner + b1 + b2
+    );
+  }
+
+  function tubTemp(label, bars = 0) {
+    return tub(
+      '<text x="32" y="40.5" text-anchor="middle" fill="currentColor" ' +
+      'font-family="system-ui,-apple-system,sans-serif" font-size="14.5" font-weight="700" ' +
+      'letter-spacing="-0.4">' + label + '</text>',
+      bars
+    );
+  }
+
+  function handInTub() {
+    return tub(
+      '<path d="M24 38 V23 C24 21 26.8 21 26.8 23 V30 ' +
+      'M26.8 21 C26.8 19 29.8 19 29.8 21 V29 ' +
+      'M29.8 21 C29.8 19 32.8 19 32.8 21 V29 ' +
+      'M32.8 23 C32.8 21 35.8 21 35.8 23 V32.5 ' +
+      'L38.2 29.5 C39.5 28 41.5 29.5 40.3 31.3 L36.2 38.2 ' +
+      'C34.5 41 29.5 41.5 26.5 40 C24.8 39.2 24 38.6 24 38 Z" ' +
+      'stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+    );
+  }
+
+  function cross(x1 = 10, y1 = 12, x2 = 54, y2 = 52) {
+    return '<path d="M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 + ' M' + x2 + ' ' + y1 + ' L' + x1 + ' ' + y2 + '" ' + S + ' stroke-width="2.8"/>';
+  }
+
+  function triangle(inner = '') {
+    return '<path d="M32 10 L55 51 H9 Z" ' + S + '/>' + inner;
+  }
+
+  function square(inner = '', bars = 0) {
+    const b1 = bars >= 1 ? '<path d="M14 55.5 H50" ' + S + '/>' : '';
+    const b2 = bars >= 2 ? '<path d="M17 60.5 H47" ' + S + '/>' : '';
+    return '<rect x="11" y="9" width="42" height="42" rx="2" ' + S + '/>' + inner + b1 + b2;
+  }
+
+  function shadeCorner() {
+    return '<path d="M11 23 L25 9 M11 33 L35 9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
+  }
+
+  function circleDots(count) {
+    const base = '<circle cx="32" cy="30" r="15.5" ' + S + '/>';
+    if (count === 1) return base + '<circle cx="32" cy="30" r="3.4" fill="currentColor"/>';
+    if (count === 2) return base + '<circle cx="25.5" cy="30" r="3.2" fill="currentColor"/><circle cx="38.5" cy="30" r="3.2" fill="currentColor"/>';
+    if (count === 3) return base + '<circle cx="21.5" cy="30" r="2.8" fill="currentColor"/><circle cx="32" cy="30" r="2.8" fill="currentColor"/><circle cx="42.5" cy="30" r="2.8" fill="currentColor"/>';
+    if (count === 'solid') return base + '<circle cx="32" cy="30" r="12.5" fill="currentColor"/>';
+    return base;
+  }
+
+  function iron(dots = 0, extra = '') {
+    let inner = '';
+    if (dots === 1) inner = '<circle cx="33" cy="39" r="3" fill="currentColor"/>';
+    else if (dots === 2) inner = '<circle cx="27" cy="39" r="2.9" fill="currentColor"/><circle cx="39" cy="39" r="2.9" fill="currentColor"/>';
+    else if (dots === 3) inner = '<circle cx="22.5" cy="39" r="2.6" fill="currentColor"/><circle cx="32.5" cy="39" r="2.6" fill="currentColor"/><circle cx="42.5" cy="39" r="2.6" fill="currentColor"/>';
+    return (
+      '<path d="M19 22 C20 15 24 13 30 13 H45 C49.5 13 51 16 51 21 V46 H10 C12.5 34 19 29 30 29 H51" ' + S + '/>' +
+      inner + extra
+    );
+  }
+
+  function dcCircle(letter = '', bars = 0) {
+    const b1 = bars >= 1 ? '<path d="M16 55.5 H48" ' + S + '/>' : '';
+    return (
+      '<circle cx="32" cy="29" r="20" ' + S + '/>' +
+      (letter
+        ? '<text x="32" y="37.5" text-anchor="middle" fill="currentColor" ' +
+          'font-family="system-ui,-apple-system,sans-serif" font-size="24" font-weight="600">' + letter + '</text>'
+        : '') +
+      b1
+    );
+  }
+
+  function wringCross() {
+    return (
+      '<path d="M12 24 C18 19 25 22 32 32 C39 42 46 45 52 40 M12 40 C18 45 25 42 32 32 C39 22 46 19 52 24" ' + S + '/>' +
+      '<ellipse cx="12" cy="32" rx="3.2" ry="8" stroke="currentColor" stroke-width="2.4" fill="none"/>' +
+      '<ellipse cx="52" cy="32" rx="3.2" ry="8" stroke="currentColor" stroke-width="2.4" fill="none"/>' +
+      cross(13, 12, 51, 52)
+    );
+  }
+
+  function renderSvg(symId, barsOverride = 0) {
+    const svgWrap = content =>
+      '<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">' + content + '</svg>';
+
+    if (symId === 'wash-normal') return svgWrap(tub('', 0));
+    if (symId === 'wash-30') return svgWrap(tubTemp('30°', barsOverride));
+    if (symId === 'wash-40') return svgWrap(tubTemp('40°', barsOverride));
+    if (symId === 'wash-50') return svgWrap(tubTemp('50°', barsOverride));
+    if (symId === 'wash-60') return svgWrap(tubTemp('60°', barsOverride));
+    if (symId === 'wash-95') return svgWrap(tubTemp('95°', barsOverride));
+    if (symId === 'wash-perm-press') return svgWrap(tub('', 1));
+    if (symId === 'wash-delicate') return svgWrap(tub('', 2));
+    if (symId === 'wash-hand') return svgWrap(handInTub());
+    if (symId === 'wash-no') return svgWrap(tub('', 0) + cross(11, 12, 53, 50));
+
+    if (symId === 'bleach-any') return svgWrap(triangle());
+    if (symId === 'bleach-non-chlorine') return svgWrap(triangle('<path d="M35.5 22 L19.5 51 M44.5 34 L34.5 51" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'));
+    if (symId === 'bleach-no') return svgWrap(triangle() + cross(11, 14, 53, 53));
+
+    if (symId === 'dry-tumble-any') return svgWrap(circleDots(0) + square(''));
+    if (symId === 'dry-tumble-low') return svgWrap(square(circleDots(1)));
+    if (symId === 'dry-tumble-med') return svgWrap(square(circleDots(2)));
+    if (symId === 'dry-tumble-high') return svgWrap(square(circleDots(3)));
+    if (symId === 'dry-tumble-no-heat') return svgWrap(square(circleDots('solid')));
+    if (symId === 'dry-tumble-perm-press') return svgWrap(square(circleDots(0), 1));
+    if (symId === 'dry-tumble-gentle') return svgWrap(square(circleDots(0), 2));
+    if (symId === 'dry-tumble-no') return svgWrap(square(circleDots(0)) + cross(8, 7, 56, 53));
+
+    if (symId === 'dry-line') return svgWrap(square('<path d="M12 12 Q32 33 52 12" ' + S + ' stroke-width="2.3"/>'));
+    if (symId === 'dry-drip') return svgWrap(square('<path d="M22 17 V43 M32 17 V43 M42 17 V43" ' + S + '/>'));
+    if (symId === 'dry-flat') return svgWrap(square('<path d="M19 30 H45" ' + S + '/>'));
+    if (symId === 'dry-shade') return svgWrap(square(shadeCorner()));
+    if (symId === 'dry-line-shade') return svgWrap(square(shadeCorner() + '<path d="M12 12 Q32 33 52 12" ' + S + ' stroke-width="2.2"/>'));
+    if (symId === 'dry-flat-shade') return svgWrap(square(shadeCorner() + '<path d="M19 30 H45" ' + S + '/>'));
+    if (symId === 'dry-no-wring') return svgWrap(wringCross());
+
+    if (symId === 'iron-any') return svgWrap(iron(0));
+    if (symId === 'iron-low') return svgWrap(iron(1));
+    if (symId === 'iron-med') return svgWrap(iron(2));
+    if (symId === 'iron-high') return svgWrap(iron(3));
+    if (symId === 'iron-no-steam') {
+      return svgWrap(
+        '<g transform="translate(0,-3)">' +
+        iron(0, '<path d="M24 50 V58 M32 50 V58 M40 50 V58" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path d="M18 51 L46 60 M46 51 L18 60" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>') +
+        '</g>'
+      );
+    }
+    if (symId === 'iron-no') return svgWrap(iron(0) + cross(10, 11, 54, 52));
+
+    if (symId === 'dc-any') return svgWrap(dcCircle(''));
+    if (symId === 'dc-p') return svgWrap(dcCircle('P', 0));
+    if (symId === 'dc-p-gentle') return svgWrap(dcCircle('P', 1));
+    if (symId === 'dc-f') return svgWrap(dcCircle('F', 0));
+    if (symId === 'dc-f-gentle') return svgWrap(dcCircle('F', 1));
+    if (symId === 'dc-w') return svgWrap(dcCircle('W', 0));
+    if (symId === 'dc-w-gentle') return svgWrap(dcCircle('W', 1));
+    if (symId === 'dc-no') return svgWrap(dcCircle('') + cross(10, 9, 54, 49));
+    return svgWrap('<rect x="14" y="14" width="36" height="36" rx="6" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" fill="none"/>');
+  }
+
+  function categoryIcon(cat) {
+    if (cat === 'wash') return renderSvg('wash-normal');
+    if (cat === 'bleach') return renderSvg('bleach-any');
+    if (cat === 'dry') return renderSvg('dry-tumble-any');
+    if (cat === 'iron') return renderSvg('iron-any');
+    return renderSvg('dc-any');
+  }
+
+  const CATEGORIES = [
+    { id: 'wash', en: 'Wash', 'zh-TW': '水洗' },
+    { id: 'bleach', en: 'Bleach', 'zh-TW': '漂白' },
+    { id: 'dry', en: 'Dry', 'zh-TW': '烘晾' },
+    { id: 'iron', en: 'Iron', 'zh-TW': '熨燙' },
+    { id: 'dryclean', en: 'Dry Clean', 'zh-TW': '乾洗' }
+  ];
+
+  // verdict: 'safe' | 'gentle' | 'caution' | 'avoid'
+  const SYMBOLS = [
+    // WASH (10)
+    {
+      id: 'wash-normal', cat: 'wash', verdict: 'safe', numericTemp: false,
+      meta: { en: ['Machine Wash', 'Standard Cycle'], 'zh-TW': ['可機洗', '標準行程'] },
+      short: { en: 'Normal Wash', 'zh-TW': '一般機洗' },
+      name: { en: 'Machine Wash (Normal)', 'zh-TW': '一般機器水洗' },
+      summary: {
+        en: 'Safe to wash in a standard washing machine cycle with regular detergent and normal spin.',
+        'zh-TW': '可用洗衣機一般行程水洗，適用日常洗衣精與正常脫水轉速。'
+      },
+      tip: {
+        en: 'Separate dark colors and whites. Check the care tag temperature if printed elsewhere.',
+        'zh-TW': '建議深淺色衣物分開洗滌；若標籤另有標示最高水溫，請以該溫度為準。'
+      }
+    },
+    {
+      id: 'wash-30', cat: 'wash', verdict: 'gentle', numericTemp: true,
+      meta: { en: ['Max 30°C / 85°F', 'US: 1 Dot'], 'zh-TW': ['最高 30°C', '美標：1 點'] },
+      short: { en: '30°C', 'zh-TW': '30°C' },
+      name: { en: 'Wash Cold / 30°C Max', 'zh-TW': '冷水洗滌（最高 30°C）' },
+      summary: {
+        en: 'Machine wash in cold or cool water not exceeding 30°C (85°F). Helps preserve color, elasticity, and delicate fibers.',
+        'zh-TW': '請使用不高於 30°C 的冷水或微溫水洗滌，可避免縮水、褪色並保護彈性纖維。'
+      },
+      tip: {
+        en: 'Great for knitwear, dark jeans, and activewear. Avoid hot water and dissolve powder detergent first.',
+        'zh-TW': '適合針織、深色丹寧與機能運動服；避免熱水浸泡，使用洗衣粉時請先溶解。'
+      }
+    },
+    {
+      id: 'wash-40', cat: 'wash', verdict: 'safe', numericTemp: true,
+      meta: { en: ['Max 40°C / 105°F', 'US: 2 Dots'], 'zh-TW': ['最高 40°C', '美標：2 點'] },
+      short: { en: '40°C', 'zh-TW': '40°C' },
+      name: { en: 'Wash Warm / 40°C Max', 'zh-TW': '溫水洗滌（最高 40°C）' },
+      summary: {
+        en: 'Machine wash at 40°C (105°F) or cooler. Standard everyday setting for cotton tees, shirts, and synthetics.',
+        'zh-TW': '水溫不超過 40°C 機洗，是純棉 T 恤、襯衫與化纖日常衣物最常見的洗程。'
+      },
+      tip: {
+        en: 'Cold water (20–30°C) also cleans well for lightly worn clothes and saves energy.',
+        'zh-TW': '輕度髒污用 20–30°C 冷水即可洗淨，更能省電並延長衣物壽命。'
+      }
+    },
+    {
+      id: 'wash-50', cat: 'wash', verdict: 'safe', numericTemp: true,
+      meta: { en: ['Max 50°C / 120°F', 'US: 3 Dots'], 'zh-TW': ['最高 50°C', '美標：3 點'] },
+      short: { en: '50°C', 'zh-TW': '50°C' },
+      name: { en: 'Wash Hot / 50°C Max', 'zh-TW': '溫熱水洗（最高 50°C）' },
+      summary: {
+        en: 'Machine wash up to 50°C (120°F). Good for removing body oils and sweat from sturdy everyday fabrics.',
+        'zh-TW': '最高可用 50°C 熱水洗滌，適合去除厚實日常布料的皮脂與汗漬。'
+      },
+      tip: {
+        en: 'Only wash sturdy colorfast cottons or blends together to avoid dye transfer.',
+        'zh-TW': '建議僅與耐洗且不褪色的厚棉或混紡衣物同洗，以免染色。'
+      }
+    },
+    {
+      id: 'wash-60', cat: 'wash', verdict: 'caution', numericTemp: true,
+      meta: { en: ['Max 60°C / 140°F', 'US: 4 Dots'], 'zh-TW': ['最高 60°C', '美標：4 點'] },
+      short: { en: '60°C', 'zh-TW': '60°C' },
+      name: { en: 'Hot Wash / 60°C Max', 'zh-TW': '高溫水洗（最高 60°C）' },
+      summary: {
+        en: 'Safe for hot machine washing up to 60°C (140°F). Ideal for bed linens, towels, and heavy workwear.',
+        'zh-TW': '耐受最高 60°C 熱水機洗，適合床單、毛巾與厚重工作服加強除蟎抑菌。'
+      },
+      tip: {
+        en: 'Do not mix with wool, silk, or dark colors that bleed in hot water.',
+        'zh-TW': '切勿與羊毛、絲質或容易掉色的深色衣物混洗。'
+      }
+    },
+    {
+      id: 'wash-95', cat: 'wash', verdict: 'caution', numericTemp: true,
+      meta: { en: ['Max 95°C / 200°F', 'Boil Wash'], 'zh-TW': ['最高 95°C', '煮洗等級'] },
+      short: { en: '95°C', 'zh-TW': '95°C' },
+      name: { en: 'Very Hot / Boil Wash (95°C)', 'zh-TW': '超高溫煮洗（最高 95°C）' },
+      summary: {
+        en: 'Maximum durability rating: withstands near-boiling water up to 95°C (200°F), typically white cotton or linen.',
+        'zh-TW': '最高耐洗等級，可承受接近沸騰的 95°C 水溫，多見於純白棉質床單與廚房布。'
+      },
+      tip: {
+        en: 'Usually unnecessary for daily laundry; 60°C sanitizes well with less wear and energy.',
+        'zh-TW': '日常清潔多半不需要煮洗，60°C 即可兼顧清潔與省電減損。'
+      }
+    },
+    {
+      id: 'wash-perm-press', cat: 'wash', verdict: 'gentle', numericTemp: false,
+      meta: { en: ['1 Bar Under Tub', 'Reduced Spin'], 'zh-TW': ['盆下 1 條線', '柔洗／中低速'] },
+      short: { en: 'Gentle (1 Bar)', 'zh-TW': '弱速柔洗' },
+      name: { en: 'Permanent Press / Mild Wash', 'zh-TW': '緩和機洗（盆下 1 條線）' },
+      summary: {
+        en: 'One line under the tub means reduced agitation, lower load, and slower spin to minimize creasing and pilling.',
+        'zh-TW': '盆下 1 條橫線代表緩和／柔洗行程：降低攪拌力道、減少裝載量並採中低速脫水。'
+      },
+      tip: {
+        en: 'Fill the drum only about 2/3 full so garments rinse gently without twisting.',
+        'zh-TW': '建議只裝約 2/3 滿，讓衣物有空間翻動、減少打結與起毛球。'
+      }
+    },
+    {
+      id: 'wash-delicate', cat: 'wash', verdict: 'caution', numericTemp: false,
+      meta: { en: ['2 Bars Under Tub', 'Very Gentle'], 'zh-TW': ['盆下 2 條線', '極弱速'] },
+      short: { en: 'Delicate (2 Bars)', 'zh-TW': '極輕柔洗' },
+      name: { en: 'Delicate / Very Mild Wash', 'zh-TW': '極輕柔機洗（盆下 2 條線）' },
+      summary: {
+        en: 'Two lines under the tub require the gentlest cycle (Delicate / Wool) with minimal agitation and very short spin.',
+        'zh-TW': '盆下 2 條橫線表示必須使用「極輕柔／羊毛」行程，減少甩動並縮短脫水時間。'
+      },
+      tip: {
+        en: 'Place inside a fine mesh laundry bag and fill the drum no more than 1/3 full.',
+        'zh-TW': '務必放入細網洗衣袋，裝載量不超過 1/3 滿，避免拉扯變形。'
+      }
+    },
+    {
+      id: 'wash-hand', cat: 'wash', verdict: 'caution', numericTemp: false,
+      meta: { en: ['Hand Wash Only', '≤ 40°C / Mild Soap'], 'zh-TW': ['僅限手洗', '≤ 40°C 中性'] },
+      short: { en: 'Hand Wash', 'zh-TW': '手洗' },
+      name: { en: 'Hand Wash Only', 'zh-TW': '僅限手洗' },
+      summary: {
+        en: 'Wash gently by hand in cool or lukewarm water (max 40°C) using mild detergent. Do not rub, twist, or wring.',
+        'zh-TW': '請以冷水或 40°C 以下溫水搭配中性洗劑輕按手洗，切勿用力搓揉或擰乾。'
+      },
+      tip: {
+        en: 'Press water out gently between two clean dry towels instead of twisting the fabric.',
+        'zh-TW': '洗完可用乾毛巾包覆按壓吸水，千萬不要像擰毛巾一樣扭轉。'
+      }
+    },
+    {
+      id: 'wash-no', cat: 'wash', verdict: 'avoid', numericTemp: false,
+      meta: { en: ['No Water Wash', 'Avoid Soaking'], 'zh-TW': ['不可水洗', '勿浸泡'] },
+      short: { en: 'Do Not Wash', 'zh-TW': '不可水洗' },
+      name: { en: 'Do Not Wash', 'zh-TW': '不可水洗' },
+      summary: {
+        en: 'Do not machine wash or hand wash in water. Water can cause severe shrinkage, warping, or irreversible damage.',
+        'zh-TW': '嚴禁機洗或手洗，碰水可能導致嚴重縮水、變形、退漿或結構受損。'
+      },
+      tip: {
+        en: 'Check the Dry Clean circle symbol to see which professional cleaning method is safe.',
+        'zh-TW': '請對照「乾洗（圓圈）」分類圖示，確認應交由專業乾洗或擦拭保養。'
+      }
+    },
+
+    // BLEACH (3)
+    {
+      id: 'bleach-any', cat: 'bleach', verdict: 'safe',
+      meta: { en: ['Empty Triangle', 'Chlorine OK'], 'zh-TW': ['空白三角形', '含氯亦可'] },
+      short: { en: 'Any Bleach', 'zh-TW': '可用漂白劑' },
+      name: { en: 'Any Bleach Allowed', 'zh-TW': '可使用任何漂白劑' },
+      summary: {
+        en: 'Both chlorine bleach and non-chlorine (oxygen) bleach may be used when properly diluted.',
+        'zh-TW': '可使用含氯漂白水或不含氯的氧系漂白劑，務必依說明稀釋後使用。'
+      },
+      tip: {
+        en: 'Even when safe, dilute bleach in water first and avoid pouring directly onto fabric.',
+        'zh-TW': '請先將漂白劑充分稀釋再投入衣物，避免直接倒在布面造成局部退色或脆弱。'
+      }
+    },
+    {
+      id: 'bleach-non-chlorine', cat: 'bleach', verdict: 'caution',
+      meta: { en: ['2 Diagonal Lines', 'Oxygen Only'], 'zh-TW': ['兩條斜線', '僅限氧系'] },
+      short: { en: 'Non-Chlorine', 'zh-TW': '僅限非氯漂白' },
+      name: { en: 'Non-Chlorine Bleach Only', 'zh-TW': '僅限不含氯漂白劑' },
+      summary: {
+        en: 'Use only oxygen-based / color-safe bleach. Do NOT use regular chlorine bleach (sodium hypochlorite).',
+        'zh-TW': '僅可使用氧系（護色）漂白劑，嚴禁使用含氯漂白水以免褪色或脆化纖維。'
+      },
+      tip: {
+        en: 'Check the ingredient label for "chlorine-free" or "oxygen bleach" (e.g., sodium percarbonate).',
+        'zh-TW': '選購時請認明「不含氯／氧系／過碳酸鈉」字樣。'
+      }
+    },
+    {
+      id: 'bleach-no', cat: 'bleach', verdict: 'avoid',
+      meta: { en: ['Crossed Triangle', 'No Bleach'], 'zh-TW': ['三角形打叉', '禁止漂白'] },
+      short: { en: 'No Bleach', 'zh-TW': '不可漂白' },
+      name: { en: 'Do Not Bleach', 'zh-TW': '不可漂白' },
+      summary: {
+        en: 'No bleach of any kind — neither chlorine nor oxygen bleach. Use a bleach-free detergent.',
+        'zh-TW': '禁止使用任何漂白劑（含氯與氧系皆不可），請選用不含漂白成分的洗衣精。'
+      },
+      tip: {
+        en: 'Beware of brightening detergents labeled "whitening" or "Oxi" which often contain oxygen bleach.',
+        'zh-TW': '留意標榜「增白／亮白／去黃」的洗劑，常內含氧系漂白成分。'
+      }
+    },
+
+    // DRY — TUMBLE (8)
+    {
+      id: 'dry-tumble-any', cat: 'dry', group: 'tumble', verdict: 'safe',
+      meta: { en: ['Tumble Dry', 'Any Heat'], 'zh-TW': ['機器烘乾', '一般溫度'] },
+      short: { en: 'Tumble Any', 'zh-TW': '可烘乾' },
+      name: { en: 'Tumble Dry, Any Heat', 'zh-TW': '可機器烘乾（一般溫度）' },
+      summary: {
+        en: 'Safe for dryer use at standard temperature without special heat limits.',
+        'zh-TW': '可使用烘衣機一般溫度行程烘乾。'
+      },
+      tip: {
+        en: 'Remove promptly after the cycle ends to reduce static and wrinkles.',
+        'zh-TW': '烘完後盡早取出抖平，能大幅減少靜電與皺褶。'
+      }
+    },
+    {
+      id: 'dry-tumble-low', cat: 'dry', group: 'tumble', verdict: 'gentle',
+      meta: { en: ['1 Dot', 'Low Heat ≤ 60°C'], 'zh-TW': ['1 個點', '低溫 ≤ 60°C'] },
+      short: { en: 'Tumble Low', 'zh-TW': '低溫烘乾' },
+      name: { en: 'Tumble Dry, Low Heat', 'zh-TW': '機器低溫烘乾' },
+      summary: {
+        en: 'Use the low / delicate heat setting (exhaust up to ~60°C / 140°F) to prevent shrinking.',
+        'zh-TW': '請使用低溫／輕柔烘乾（出風約 60°C 以下），降低縮水與變形風險。'
+      },
+      tip: {
+        en: 'Ideal for cotton blends, jersey knits, and elastic fabrics.',
+        'zh-TW': '適合棉混紡、針織棉與含彈性纖維的衣物。'
+      }
+    },
+    {
+      id: 'dry-tumble-med', cat: 'dry', group: 'tumble', verdict: 'safe',
+      meta: { en: ['2 Dots', 'Normal ≤ 80°C'], 'zh-TW': ['2 個點', '中溫 ≤ 80°C'] },
+      short: { en: 'Tumble Med', 'zh-TW': '中溫烘乾' },
+      name: { en: 'Tumble Dry, Medium / Normal', 'zh-TW': '機器中溫烘乾' },
+      summary: {
+        en: 'Standard normal tumble-dry cycle (exhaust up to ~80°C / 175°F).',
+        'zh-TW': '可使用標準中溫行程烘乾（出風約 80°C 以下）。'
+      },
+      tip: {
+        en: 'Do not over-dry cotton garments; stopping while barely damp keeps them softer.',
+        'zh-TW': '純棉衣物避免過度烘烤，略微乾爽即取出手感更柔軟且減少縮水。'
+      }
+    },
+    {
+      id: 'dry-tumble-high', cat: 'dry', group: 'tumble', verdict: 'caution',
+      meta: { en: ['3 Dots', 'High Heat'], 'zh-TW': ['3 個點', '高溫烘乾'] },
+      short: { en: 'Tumble High', 'zh-TW': '高溫烘乾' },
+      name: { en: 'Tumble Dry, High Heat', 'zh-TW': '機器高溫烘乾' },
+      summary: {
+        en: 'Withstands high heat drying — typically sturdy towels, sheets, and heavy pure cotton.',
+        'zh-TW': '可承受高溫烘乾行程，多用於厚毛巾、床單與純棉耐高溫織品。'
+      },
+      tip: {
+        en: 'Keep synthetic items and printed graphic tees out of high-heat cycles.',
+        'zh-TW': '切勿將化纖或印花 T 恤混入高溫烘程，以免印花剝落。'
+      }
+    },
+    {
+      id: 'dry-tumble-no-heat', cat: 'dry', group: 'tumble', verdict: 'gentle',
+      meta: { en: ['Solid Circle', 'Air Fluff / 0 Heat'], 'zh-TW': ['實心圓圈', '無熱風／冷風'] },
+      short: { en: 'Air Dry', 'zh-TW': '冷風烘乾' },
+      name: { en: 'Tumble Dry, No Heat (Air)', 'zh-TW': '機器無熱風吹乾（冷風）' },
+      summary: {
+        en: 'Tumble with ambient air only — no heating element. Great for fluffing or heat-sensitive trims.',
+        'zh-TW': '僅使用室溫冷風翻轉（不加熱），適合怕熱材質、蓬鬆整理或去除灰塵。'
+      },
+      tip: {
+        en: 'Never confuse this solid circle with the empty circle; heat will damage this fabric.',
+        'zh-TW': '注意此為「實心黑圓」，代表不可加熱，開熱風可能導致縮水或損毀。'
+      }
+    },
+    {
+      id: 'dry-tumble-perm-press', cat: 'dry', group: 'tumble', verdict: 'gentle',
+      meta: { en: ['1 Bar Under', 'Cool-Down Finish'], 'zh-TW': ['框下 1 條線', '抗皺緩和烘'] },
+      short: { en: 'Perm Press', 'zh-TW': '緩和烘乾' },
+      name: { en: 'Tumble Dry, Permanent Press', 'zh-TW': '抗皺緩和烘乾（框下 1 線）' },
+      summary: {
+        en: 'Dry using the permanent press setting, which ends with a cool-down period to prevent set-in wrinkles.',
+        'zh-TW': '使用抗皺／緩和行程烘乾，行程尾聲會吹冷風降溫以減少定型皺褶。'
+      },
+      tip: {
+        en: 'Hang dress shirts immediately after the buzzer sounds.',
+        'zh-TW': '襯衫類在烘乾結束後立刻吊掛，可省下不少熨燙時間。'
+      }
+    },
+    {
+      id: 'dry-tumble-gentle', cat: 'dry', group: 'tumble', verdict: 'caution',
+      meta: { en: ['2 Bars Under', 'Gentle Tumble'], 'zh-TW': ['框下 2 條線', '極輕柔烘'] },
+      short: { en: 'Gentle Tumble', 'zh-TW': '極輕柔烘乾' },
+      name: { en: 'Tumble Dry, Delicate / Gentle', 'zh-TW': '極輕柔機器烘乾（框下 2 線）' },
+      summary: {
+        en: 'Use the gentlest tumble-dry cycle with low heat and short duration to reduce friction.',
+        'zh-TW': '須使用最低溫、最短時間且低翻滾強度的輕柔烘乾行程以減少摩擦。'
+      },
+      tip: {
+        en: 'If unsure, air-drying flat or on a padded hanger is always safer.',
+        'zh-TW': '若不確定烘衣機溫控是否精準，改為自然陰乾更保險。'
+      }
+    },
+    {
+      id: 'dry-tumble-no', cat: 'dry', group: 'tumble', verdict: 'avoid',
+      meta: { en: ['Crossed Circle', 'Air Dry Only'], 'zh-TW': ['方圓打叉', '自然晾乾'] },
+      short: { en: 'No Tumble', 'zh-TW': '不可烘乾' },
+      name: { en: 'Do Not Tumble Dry', 'zh-TW': '不可機器烘乾' },
+      summary: {
+        en: 'Do not place in a tumble dryer. Heat and tumbling can shrink, felt, melt, or misshape the garment.',
+        'zh-TW': '嚴禁使用滾筒烘衣機，高溫與翻滾可能造成縮水、氈化、變形或破損。'
+      },
+      tip: {
+        en: 'Check whether the garment prefers line drying or flat drying instead.',
+        'zh-TW': '請改以自然晾乾，針織衣物建議平放陰乾以防肩線拉長。'
+      }
+    },
+
+    // DRY — NATURAL (7)
+    {
+      id: 'dry-line', cat: 'dry', group: 'natural', verdict: 'safe',
+      meta: { en: ['Curved Arc', 'Hang Dry'], 'zh-TW': ['上方弧線', '吊掛晾乾'] },
+      short: { en: 'Line Dry', 'zh-TW': '吊掛晾乾' },
+      name: { en: 'Line Dry / Hang Dry', 'zh-TW': '吊掛晾乾' },
+      summary: {
+        en: 'Hang damp garment vertically on a clothesline or hanger to air dry naturally.',
+        'zh-TW': '以衣架或曬衣繩垂直吊掛自然風乾。'
+      },
+      tip: {
+        en: 'Use wide shoulder hangers for woven shirts and jackets to keep their shape.',
+        'zh-TW': '襯衫與外套建議用寬肩衣架，可避免肩角凸起變形。'
+      }
+    },
+    {
+      id: 'dry-drip', cat: 'dry', group: 'natural', verdict: 'gentle',
+      meta: { en: ['3 Vertical Lines', 'Do Not Spin/Wring'], 'zh-TW': ['三條直線', '滴乾勿擰'] },
+      short: { en: 'Drip Dry', 'zh-TW': '滴乾' },
+      name: { en: 'Drip Dry', 'zh-TW': '垂直滴乾' },
+      summary: {
+        en: 'Hang while dripping wet without wringing or heavy spinning. Water weight gently pulls wrinkles flat.',
+        'zh-TW': '洗完不擰乾、不高速脫水，直接吊掛滴水風乾，利用水分重量自然拉平皺褶。'
+      },
+      tip: {
+        en: 'Smooth seams and collars by hand as soon as you hang the garment.',
+        'zh-TW': '掛上後順手輕拉領口、門襟與袖口，乾後會更平整挺括。'
+      }
+    },
+    {
+      id: 'dry-flat', cat: 'dry', group: 'natural', verdict: 'gentle',
+      meta: { en: ['Horizontal Line', 'Reshape Damp'], 'zh-TW': ['橫線符號', '平放整平'] },
+      short: { en: 'Dry Flat', 'zh-TW': '平放晾乾' },
+      name: { en: 'Dry Flat', 'zh-TW': '平放晾乾' },
+      summary: {
+        en: 'Lay flat on a clean mesh drying rack or dry towel after reshaping. Essential for wool, cashmere, and knits.',
+        'zh-TW': '輕壓吸水並恢復版型後，平鋪於曬衣網或乾毛巾上晾乾，適合羊毛、羊絨與針織衫。'
+      },
+      tip: {
+        en: 'Never hang wet sweaters vertically — water weight permanently stretches shoulders and hems.',
+        'zh-TW': '切勿吊掛濕透的毛衣，水的重量會把肩線與衣長拉到變形。'
+      }
+    },
+    {
+      id: 'dry-shade', cat: 'dry', group: 'natural', verdict: 'gentle',
+      meta: { en: ['Corner Slashes', 'No Direct Sun'], 'zh-TW': ['左上斜線', '避開烈日'] },
+      short: { en: 'Dry in Shade', 'zh-TW': '陰乾' },
+      name: { en: 'Dry in the Shade', 'zh-TW': '置於陰涼處晾乾' },
+      summary: {
+        en: 'Keep out of direct sunlight while drying to prevent UV fading, yellowing, or fiber brittleness.',
+        'zh-TW': '於通風陰涼處乾燥，避免陽光直射造成褪色、泛黃或纖維脆化。'
+      },
+      tip: {
+        en: 'Especially important for silk, linen dyes, dark cottons, and elastic swimwear.',
+        'zh-TW': '特別適用於絲質、深色衣物、亞麻染品與含彈性纖維的泳裝。'
+      }
+    },
+    {
+      id: 'dry-line-shade', cat: 'dry', group: 'natural', verdict: 'gentle',
+      meta: { en: ['Arc + Slashes', 'Hang, No Sun'], 'zh-TW': ['弧線＋斜線', '吊掛陰乾'] },
+      short: { en: 'Line / Shade', 'zh-TW': '吊掛陰乾' },
+      name: { en: 'Line Dry in the Shade', 'zh-TW': '吊掛於陰涼處晾乾' },
+      summary: {
+        en: 'Hang vertically to air dry in a well-ventilated shaded area, away from direct UV rays.',
+        'zh-TW': '使用衣架或曬衣繩垂直吊掛，並放在通風但無陽光直射的陰涼處乾燥。'
+      },
+      tip: {
+        en: 'Turning garments inside out adds extra color protection near bright balconies.',
+        'zh-TW': '在明亮陽台曬衣時，翻到反面吊掛更能鎖住色澤。'
+      }
+    },
+    {
+      id: 'dry-flat-shade', cat: 'dry', group: 'natural', verdict: 'gentle',
+      meta: { en: ['Line + Slashes', 'Flat, No Sun'], 'zh-TW': ['橫線＋斜線', '平放陰乾'] },
+      short: { en: 'Flat / Shade', 'zh-TW': '平放陰乾' },
+      name: { en: 'Dry Flat in the Shade', 'zh-TW': '平放於陰涼處晾乾' },
+      summary: {
+        en: 'Lay flat on a mesh rack in the shade. Protects delicate knits, silk, and dyed fabrics from both stretching and fading.',
+        'zh-TW': '平放於陰涼通風的曬衣網乾燥，同時防止針織拉長變形與紫外線褪色。'
+      },
+      tip: {
+        en: 'Flip the garment halfway through drying so both sides dry evenly.',
+        'zh-TW': '乾至一半時可翻面，加速乾燥並保持正反面一致。'
+      }
+    },
+    {
+      id: 'dry-no-wring', cat: 'dry', group: 'natural', verdict: 'avoid',
+      meta: { en: ['Twisted + Cross', 'Do Not Twist'], 'zh-TW': ['扭絞打叉', '勿用力擰乾'] },
+      short: { en: 'Do Not Wring', 'zh-TW': '不可擰乾' },
+      name: { en: 'Do Not Wring', 'zh-TW': '不可扭絞擰乾' },
+      summary: {
+        en: 'Do not twist or wring water out by hand. Twisting snaps fine fibers and creates permanent creases.',
+        'zh-TW': '不可用手扭轉擰乾，強大扭力容易拉斷纖維、產生難撫平的死摺並破壞版型。'
+      },
+      tip: {
+        en: 'Roll in a clean dry towel and press gently, or use the shortest gentle spin cycle if allowed.',
+        'zh-TW': '請改以乾毛巾捲起輕壓吸水，或依洗標許可使用極短低速脫水。'
+      }
+    },
+
+    // IRON (6)
+    {
+      id: 'iron-any', cat: 'iron', verdict: 'safe',
+      meta: { en: ['Empty Iron', 'Heat OK'], 'zh-TW': ['空白熨斗', '可熨燙'] },
+      short: { en: 'Iron Any', 'zh-TW': '可熨燙' },
+      name: { en: 'Iron, Any Temperature', 'zh-TW': '可熨燙（溫度依材質調整）' },
+      summary: {
+        en: 'Safe to iron at a temperature appropriate for the fabric fiber, with or without steam.',
+        'zh-TW': '可使用熨斗整燙（含蒸氣或乾燙），請依實際布料材質選擇合適溫度。'
+      },
+      tip: {
+        en: 'When in doubt, start on a lower temperature and test on an inside hem first.',
+        'zh-TW': '若為混紡材質，建議從較低溫開始並在內側衣擺試燙。'
+      }
+    },
+    {
+      id: 'iron-low', cat: 'iron', verdict: 'gentle',
+      meta: { en: ['1 Dot', 'Max 110°C / 230°F'], 'zh-TW': ['1 個點', '最高 110°C'] },
+      short: { en: 'Iron Low', 'zh-TW': '低溫熨燙' },
+      name: { en: 'Iron Low (≤ 110°C)', 'zh-TW': '低溫熨燙（最高 110°C）' },
+      summary: {
+        en: 'Use the lowest iron setting (max 110°C / 230°F). Typically nylon, acrylic, acetate, and delicate silk.',
+        'zh-TW': '底板溫度不超過 110°C，適合尼龍、壓克力、醋酸纖維與細緻絲質。'
+      },
+      tip: {
+        en: 'Place a thin pressing cloth on top and avoid steam to prevent glossy shine or water spots.',
+        'zh-TW': '建議隔一層墊布並避免蒸氣，防止布面起亮光或留下水漬。'
+      }
+    },
+    {
+      id: 'iron-med', cat: 'iron', verdict: 'safe',
+      meta: { en: ['2 Dots', 'Max 150°C / 300°F'], 'zh-TW': ['2 個點', '最高 150°C'] },
+      short: { en: 'Iron Med', 'zh-TW': '中溫熨燙' },
+      name: { en: 'Iron Medium (≤ 150°C)', 'zh-TW': '中溫熨燙（最高 150°C）' },
+      summary: {
+        en: 'Medium soleplate temperature (max 150°C / 300°F). Fits wool, polyester, and common shirting blends.',
+        'zh-TW': '底板溫度不超過 150°C，適用羊毛、聚酯纖維與多數襯衫混紡布料。'
+      },
+      tip: {
+        en: 'Iron wool inside out or through a damp cloth so fibers stay matte instead of shiny.',
+        'zh-TW': '整燙羊毛衣物請翻面或隔微濕墊布，避免纖維受壓反光。'
+      }
+    },
+    {
+      id: 'iron-high', cat: 'iron', verdict: 'caution',
+      meta: { en: ['3 Dots', 'Max 200°C / 390°F'], 'zh-TW': ['3 個點', '最高 200°C'] },
+      short: { en: 'Iron High', 'zh-TW': '高溫熨燙' },
+      name: { en: 'Iron High (≤ 200°C)', 'zh-TW': '高溫熨燙（最高 200°C）' },
+      summary: {
+        en: 'High iron temperature (max 200°C / 390°F) suitable for sturdy cotton and linen.',
+        'zh-TW': '最高可用 200°C 高溫整燙，適合厚純棉與亞麻織品去除深層皺褶。'
+      },
+      tip: {
+        en: 'Slightly mist linen or cotton with water while ironing for crisp, effortless results.',
+        'zh-TW': '熨燙亞麻與純棉時略噴水霧，更容易燙出平整挺括的效果。'
+      }
+    },
+    {
+      id: 'iron-no-steam', cat: 'iron', verdict: 'caution',
+      meta: { en: ['No Steam', 'Dry Iron Only'], 'zh-TW': ['蒸氣打叉', '僅限乾燙'] },
+      short: { en: 'No Steam', 'zh-TW': '不可蒸氣熨' },
+      name: { en: 'Iron Without Steam', 'zh-TW': '不可使用蒸氣（僅乾燙）' },
+      summary: {
+        en: 'Turn steam completely off — dry iron only. Steam can leave permanent water rings, puckers, or shrinkage.',
+        'zh-TW': '請完全關閉蒸氣功能，僅能乾燙。水氣與蒸氣可能導致水痕、起泡、皺縮或破壞挺度。'
+      },
+      tip: {
+        en: 'Empty the iron tank if it drips, and press gently on the reverse side with a dry cloth.',
+        'zh-TW': '避免熨斗漏水滴落，建議於反面隔乾墊布輕燙。'
+      }
+    },
+    {
+      id: 'iron-no', cat: 'iron', verdict: 'avoid',
+      meta: { en: ['Crossed Iron', 'Heat Sensitive'], 'zh-TW': ['熨斗打叉', '禁止熨燙'] },
+      short: { en: 'Do Not Iron', 'zh-TW': '不可熨燙' },
+      name: { en: 'Do Not Iron', 'zh-TW': '不可熨燙' },
+      summary: {
+        en: 'Direct heat can melt, scorch, flatten coatings, or damage trims. Avoid irons and heat presses.',
+        'zh-TW': '高溫接觸會導致熔化、焦痕、破壞塗層／印花或壓扁絨毛，請勿直接整燙。'
+      },
+      tip: {
+        en: 'Hang the garment in a steamy bathroom for 10 minutes to relax light travel wrinkles (check water sensitivity).',
+        'zh-TW': '輕微壓痕可試著掛在通風處自然回彈（怕水材質請勿置於過濕浴室）。'
+      }
+    },
+
+    // DRY CLEAN (8)
+    {
+      id: 'dc-any', cat: 'dryclean', verdict: 'safe',
+      meta: { en: ['Empty Circle', 'Professional Care'], 'zh-TW': ['空白圓圈', '專業乾洗'] },
+      short: { en: 'Dry Clean', 'zh-TW': '可乾洗' },
+      name: { en: 'Professional Dry Clean', 'zh-TW': '可送專業乾洗' },
+      summary: {
+        en: 'Garment may be professionally dry cleaned by a laundry service.',
+        'zh-TW': '可交由專業洗衣店進行乾洗處理。'
+      },
+      tip: {
+        en: 'Point out specific food or oil stains when dropping off so the cleaner treats them before washing.',
+        'zh-TW': '送洗時主動告知污漬來源（如油漬、咖啡），讓店家能先針對性去漬。'
+      }
+    },
+    {
+      id: 'dc-p', cat: 'dryclean', verdict: 'safe',
+      meta: { en: ['Letter P', 'PCE / Normal'], 'zh-TW': ['圓圈 P', '標準乾洗溶劑'] },
+      short: { en: 'Dry Clean P', 'zh-TW': '乾洗（P）' },
+      name: { en: 'Dry Clean — PCE Solvent (P)', 'zh-TW': '標準專業乾洗（P 溶劑）' },
+      summary: {
+        en: 'Standard dry cleaning using tetrachloroethylene (PCE) or hydrocarbon solvents.',
+        'zh-TW': '可使用四氯乙烯（PCE）或石油系溶劑進行標準專業乾洗。'
+      },
+      tip: {
+        en: 'This letter is mainly guidance for your dry cleaner, indicating standard solvent compatibility.',
+        'zh-TW': '圓內字母主要供洗衣店判斷溶劑，P 代表可採標準乾洗溶劑。'
+      }
+    },
+    {
+      id: 'dc-p-gentle', cat: 'dryclean', verdict: 'gentle',
+      meta: { en: ['P + 1 Bar', 'Mild Solvent'], 'zh-TW': ['P ＋ 1 條線', '緩和乾洗'] },
+      short: { en: 'P Gentle', 'zh-TW': '緩和乾洗 P' },
+      name: { en: 'Gentle Dry Clean (P)', 'zh-TW': '緩和專業乾洗（P＋1 線）' },
+      summary: {
+        en: 'Use PCE or hydrocarbon solvent with reduced moisture, shorter cycle, and lower drying temperature.',
+        'zh-TW': '使用 P 類溶劑但須採緩和行程：限制水量、縮短時間並降低烘乾溫度。'
+      },
+      tip: {
+        en: 'Common for tailored suits, structured coats, and blended wool trousers.',
+        'zh-TW': '常見於剪裁西裝、大衣與含羊毛成分的西褲。'
+      }
+    },
+    {
+      id: 'dc-f', cat: 'dryclean', verdict: 'gentle',
+      meta: { en: ['Letter F', 'Hydrocarbon / Gentle'], 'zh-TW': ['圓圈 F', '石油系溶劑'] },
+      short: { en: 'Dry Clean F', 'zh-TW': '石油系乾洗 F' },
+      name: { en: 'Dry Clean — Hydrocarbon (F)', 'zh-TW': '石油系溶劑乾洗（F）' },
+      summary: {
+        en: 'Clean with milder hydrocarbon / petroleum-based solvents only. Safer for delicate trims and finishes.',
+        'zh-TW': '僅限較溫和的石油系（碳氫）溶劑乾洗，避免強力溶劑傷及裝飾或膠合處。'
+      },
+      tip: {
+        en: 'Tell the cleaner about any sequins, buttons, or faux-leather accents so they can cover or protect them.',
+        'zh-TW': '若衣物有亮片、特殊鈕扣或合成皮飾邊，送洗時請提醒店家保護。'
+      }
+    },
+    {
+      id: 'dc-f-gentle', cat: 'dryclean', verdict: 'caution',
+      meta: { en: ['F + 1 Bar', 'Very Mild Solvent'], 'zh-TW': ['F ＋ 1 條線', '極溫和乾洗'] },
+      short: { en: 'F Gentle', 'zh-TW': '緩和石油乾洗' },
+      name: { en: 'Gentle Hydrocarbon Clean (F)', 'zh-TW': '緩和石油系乾洗（F＋1 線）' },
+      summary: {
+        en: 'Mild hydrocarbon solvent with strictly limited heat, moisture, and mechanical action.',
+        'zh-TW': '以最溫和的石油系溶劑搭配低溫、低轉動、極短時數進行專業乾洗。'
+      },
+      tip: {
+        en: 'Avoid home spot-cleaning kits; they can leave stubborn rings on F-rated fabrics.',
+        'zh-TW': '避免自行用市售去漬筆猛擦，容易在 F 等級布料留下難以清除的暈圈。'
+      }
+    },
+    {
+      id: 'dc-w', cat: 'dryclean', verdict: 'safe',
+      meta: { en: ['Letter W', 'Wet Clean'], 'zh-TW': ['圓圈 W', '專業濕洗'] },
+      short: { en: 'Wet Clean W', 'zh-TW': '專業濕洗 W' },
+      name: { en: 'Professional Wet Cleaning (W)', 'zh-TW': '專業水洗／濕洗（W）' },
+      summary: {
+        en: 'Eco-friendly professional wet cleaning in controlled water machines with specialty soaps and tension pressing.',
+        'zh-TW': '可交由專業洗衣店使用溫控低速「專業濕洗」設備與專用洗劑整平清潔。'
+      },
+      tip: {
+        en: 'Professional wet cleaning differs from tossing the item into a home washing machine.',
+        'zh-TW': '專業濕洗不同於家用洗衣機水洗，具有精準水量與定型熨整程序。'
+      }
+    },
+    {
+      id: 'dc-w-gentle', cat: 'dryclean', verdict: 'gentle',
+      meta: { en: ['W + 1 Bar', 'Gentle Wet Clean'], 'zh-TW': ['W ＋ 1 條線', '緩和濕洗'] },
+      short: { en: 'W Gentle', 'zh-TW': '緩和專業濕洗' },
+      name: { en: 'Gentle Wet Cleaning (W)', 'zh-TW': '緩和專業濕洗（W＋1 線）' },
+      summary: {
+        en: 'Reduced mechanical action and low-heat tension finishing during professional wet cleaning.',
+        'zh-TW': '專業濕洗但須採緩和模式，減少攪動並以低溫整燙定型。'
+      },
+      tip: {
+        en: 'Ask whether the local cleaner offers dedicated wet-cleaning care before leaving delicate coats.',
+        'zh-TW': '送洗前可詢問店家是否有提供溫控專業濕洗服務。'
+      }
+    },
+    {
+      id: 'dc-no', cat: 'dryclean', verdict: 'avoid',
+      meta: { en: ['Crossed Circle', 'No Chemical Solvent'], 'zh-TW': ['圓圈打叉', '禁止乾洗'] },
+      short: { en: 'No Dry Clean', 'zh-TW': '不可乾洗' },
+      name: { en: 'Do Not Dry Clean', 'zh-TW': '不可乾洗' },
+      summary: {
+        en: 'Chemical dry-cleaning solvents may dissolve dyes, rubberized trims, prints, or waterproofing membranes.',
+        'zh-TW': '乾洗溶劑可能溶解染劑、印花、膠條或防水透氣薄膜，請勿送乾洗。'
+      },
+      tip: {
+        en: 'If paired with "Do Not Wash" too, spot-clean gently with a damp cloth or consult a specialist.',
+        'zh-TW': '若同時標示「不可水洗」，請僅以微濕軟布局部輕拭或諮詢專業清潔師。'
+      }
+    }
+  ];
+
+  const PRESETS = [
+    {
+      id: 'wool-knit',
+      name: { en: 'Wool Knit', 'zh-TW': '羊毛針織' },
+      note: { en: 'Typical sweater tag', 'zh-TW': '常見毛衣洗標' },
+      label: { wash: 'wash-30', bleach: 'bleach-no', dry: 'dry-flat-shade', iron: 'iron-low', dryclean: 'dc-p-gentle', washBars: 2 }
+    },
+    {
+      id: 'cotton-tee',
+      name: { en: 'Cotton Tee', 'zh-TW': '純棉 T 恤' },
+      note: { en: 'Everyday casual wear', 'zh-TW': '日常棉質上衣' },
+      label: { wash: 'wash-40', bleach: 'bleach-non-chlorine', dry: 'dry-tumble-low', iron: 'iron-med', dryclean: 'dc-no', washBars: 0 }
+    },
+    {
+      id: 'silk-blouse',
+      name: { en: 'Silk Blouse', 'zh-TW': '絲質襯衫' },
+      note: { en: 'Delicate natural fiber', 'zh-TW': '細緻天然纖維' },
+      label: { wash: 'wash-hand', bleach: 'bleach-no', dry: 'dry-line-shade', iron: 'iron-no-steam', dryclean: 'dc-f-gentle', washBars: 0 }
+    },
+    {
+      id: 'down-jacket',
+      name: { en: 'Down Jacket', 'zh-TW': '羽絨外套' },
+      note: { en: 'Technical outer layer', 'zh-TW': '保暖機能外套' },
+      label: { wash: 'wash-30', bleach: 'bleach-no', dry: 'dry-tumble-low', iron: 'iron-no', dryclean: 'dc-no', washBars: 1 }
+    }
+  ];
+
+  const byId = Object.fromEntries(SYMBOLS.map(s => [s.id, s]));
+
+  globalThis.LAUNDRY_DATA = { CATEGORIES, SYMBOLS, PRESETS, byId, renderSvg, categoryIcon };
+})();
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+(() => {
+  const { CATEGORIES, SYMBOLS, PRESETS, byId, renderSvg, categoryIcon } = globalThis.LAUNDRY_DATA;
+  const el = id => document.getElementById(id);
+
+  const APP_SLUG = 'laundry-care';
+  const LANG_KEY = 'laundry-care.language';
+  const STATE_KEY = 'laundry-care.state.v1';
+  const SCHEMA_VERSION = 1;
+  const CAT_IDS = CATEGORIES.map(c => c.id);
+
+  const UI_COPY = {
+    en: {
+      appTitle: 'Laundry Symbols',
+      langSwitch: '繁中',
+      langSwitchAria: 'Switch to Traditional Chinese',
+      yourTag: 'Your care label',
+      emptySlot: 'Not set',
+      groupTumble: 'Tumble dry (machine)',
+      groupNatural: 'Natural dry (air)',
+      presetsTitle: 'Examples',
+      cycleLabel: 'Lines under tub',
+      cycleNormal: 'Normal',
+      cycleGentle: '1 bar',
+      cycleDelicate: '2 bars',
+      copyGuide: 'Copy care guide',
+      share: 'Share',
+      savedTitle: 'Saved tags',
+      saveTag: 'Save tag',
+      namePlaceholder: 'e.g. Navy wool coat',
+      savedEmpty: 'Save a garment label here to check it again offline.',
+      exportJson: 'Export JSON',
+      importJson: 'Import JSON',
+      deleteAria: 'Delete',
+      undo: 'Undo',
+      otherApps: 'Explore more apps by TaiOne ↗',
+      verdictSafe: 'Safe',
+      verdictGentle: 'Gentle',
+      verdictCaution: 'Caution',
+      verdictAvoid: 'Avoid',
+      bar1Note: '1 bar under tub: gentle / reduced spin.',
+      bar2Note: '2 bars under tub: very gentle / wool cycle, use a mesh bag.',
+      copied: 'Care guide copied.',
+      sharedCopied: 'Share summary & link copied.',
+      cleared: 'Care label cleared.',
+      presetLoaded: 'Example loaded:',
+      savedOk: 'Saved to your tags.',
+      savedNeedName: 'Enter a garment name first.',
+      savedNeedSymbol: 'Pick at least one symbol before saving.',
+      tagLoaded: 'Loaded:',
+      tagDeleted: 'Deleted saved tag.',
+      exported: 'JSON backup downloaded.',
+      imported: 'Imported {n} tag(s).',
+      importFailed: 'Could not read that JSON backup file.',
+      importEmpty: 'No valid tags found in this file.',
+      noSymbolsToCopy: 'Select at least one care symbol first.',
+      customLabel: 'Custom combination',
+      guideHeader: 'Laundry Care Guide',
+      errorRecovered: 'Unexpected error occurred. Reload to continue.',
+      helpIntro: '<strong>Match any garment tag in seconds.</strong> Pick a category (Wash, Bleach, Dry, Iron, or Dry Clean), tap the icon printed on your clothing tag, and read the full instruction below — no camera guesswork or subscription needed.',
+      helpDecoder: '<strong>Quick dot &amp; bar decoder:</strong> <strong>1 dot</strong> = low / cool (~30°C), <strong>2 dots</strong> = medium / warm (~40°C), <strong>3 dots</strong> = high / hot. Under a washtub or dryer, <strong>1 bar</strong> = gentle cycle and <strong>2 bars</strong> = very gentle / delicate cycle.',
+      helpBackup: '<strong>Offline storage &amp; JSON backup:</strong> Saved garment tags stay strictly on this device. Open <strong>Saved tags</strong> anytime to export or import a JSON backup.',
+      helpBeta: '<strong>Beta note:</strong> v001 · Beta ships full English and Traditional Chinese symbol guides. The remaining 16 locales currently fall back to English for symbol text and will be completed before removing the Beta label.'
+    },
+    'zh-TW': {
+      appTitle: '洗標圖示速查表',
+      langSwitch: 'EN',
+      langSwitchAria: '切換至英文介面',
+      yourTag: '我的洗標組合',
+      emptySlot: '未選',
+      groupTumble: '機器烘乾（滾筒）',
+      groupNatural: '自然晾乾與擰乾',
+      presetsTitle: '常見範例',
+      cycleLabel: '水盆下方橫線',
+      cycleNormal: '標準',
+      cycleGentle: '1 條線',
+      cycleDelicate: '2 條線',
+      copyGuide: '複製洗滌摘要',
+      share: '分享',
+      savedTitle: '已儲存衣物',
+      saveTag: '儲存組合',
+      namePlaceholder: '例如：深藍羊毛大衣',
+      savedEmpty: '可將常穿衣物的洗標存在這台裝置，離線隨時查詢。',
+      exportJson: '匯出 JSON',
+      importJson: '匯入 JSON',
+      deleteAria: '刪除',
+      undo: '復原',
+      otherApps: '查看 TaiOne 的其他應用程式 ↗',
+      verdictSafe: '可安心',
+      verdictGentle: '建議溫和',
+      verdictCaution: '需留意',
+      verdictAvoid: '禁止',
+      bar1Note: '盆下 1 條橫線：緩和／柔洗行程，降低攪動與脫水轉速。',
+      bar2Note: '盆下 2 條橫線：極輕柔／羊毛行程，建議裝入細網洗衣袋。',
+      copied: '已複製完整洗滌摘要。',
+      sharedCopied: '已複製分享摘要與連結。',
+      cleared: '已清空目前洗標組合。',
+      presetLoaded: '已載入範例：',
+      savedOk: '已儲存至衣物清單。',
+      savedNeedName: '請先輸入衣物名稱。',
+      savedNeedSymbol: '請先至少點選一個洗標圖示。',
+      tagLoaded: '已載入：',
+      tagDeleted: '已刪除該筆洗標。',
+      exported: '已下載 JSON 備份檔。',
+      imported: '已匯入 {n} 筆衣物洗標。',
+      importFailed: '無法讀取這個 JSON 備份檔。',
+      importEmpty: '檔案內沒有有效的洗標紀錄。',
+      noSymbolsToCopy: '請先至少選擇一個洗標圖示。',
+      customLabel: '自訂洗標組合',
+      guideHeader: '衣物洗滌保養摘要',
+      errorRecovered: '發生非預期錯誤，請重新整理頁面。',
+      helpIntro: '<strong>不靠易失誤的相機辨識，直接看圖查洗標。</strong>先選五大分類（水洗／漂白／烘晾／熨燙／乾洗），點選衣服內標上的對應圖示，立即查看完整注意事項與建議。',
+      helpDecoder: '<strong>圓點與橫線速記：</strong><strong>1 個點</strong>代表低溫（約 30°C）、<strong>2 個點</strong>代表中溫（約 40°C）、<strong>3 個點</strong>代表高溫；水盆或烘衣框下方 <strong>1 條橫線</strong>代表柔洗／緩和，<strong>2 條橫線</strong>代表極輕柔／羊毛行程。',
+      helpBackup: '<strong>本機保存與 JSON 備份：</strong>所有「已儲存衣物」僅儲存在這台裝置，不會上傳雲端。可隨時展開「已儲存衣物」一鍵匯出或匯入 JSON 備份。',
+      helpBeta: '<strong>Beta 試作說明：</strong>目前 v001 · Beta 完整支援繁體中文與英文洗標說明；其餘 16 語系的外殼與安裝說明已齊備，洗標詳解暫以英文顯示，將於轉正前補齊。'
+    }
+  };
+
+  function uiLang(code) {
+    return code === 'zh-TW' ? 'zh-TW' : 'en';
+  }
+
+  function ui(key) {
+    const lang = uiLang(currentLang());
+    return UI_COPY[lang][key] ?? UI_COPY.en[key] ?? '';
+  }
+
+  function locText(obj) {
+    if (!obj) return '';
+    const lang = uiLang(currentLang());
+    return obj[lang] ?? obj.en ?? '';
+  }
+
+  function defaultLabel() {
+    return { ...PRESETS[0].label };
+  }
+
+  function sanitizeLabel(raw) {
+    const out = { wash: null, bleach: null, dry: null, iron: null, dryclean: null, washBars: 0 };
+    if (!raw || typeof raw !== 'object') return out;
+    for (const cat of CAT_IDS) {
+      const id = raw[cat];
+      if (typeof id === 'string' && byId[id] && byId[id].cat === cat) out[cat] = id;
+    }
+    const b = Number(raw.washBars);
+    out.washBars = (b === 1 || b === 2) ? b : 0;
+    return out;
+  }
+
+  function sanitizeSaved(list) {
+    if (!Array.isArray(list)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const item of list) {
+      if (!item || typeof item !== 'object') continue;
+      const name = typeof item.name === 'string' ? item.name.trim().slice(0, 40) : '';
+      if (!name) continue;
+      const label = sanitizeLabel(item.label);
+      if (!CAT_IDS.some(c => label[c])) continue;
+      const id = (typeof item.id === 'string' && item.id.length <= 40 && !seen.has(item.id))
+        ? item.id
+        : 'tag-' + Date.now().toString(36) + '-' + out.length;
+      seen.add(id);
+      out.push({ id, name, label, savedAt: typeof item.savedAt === 'string' ? item.savedAt : '' });
+      if (out.length >= 100) break;
+    }
+    return out;
+  }
+
+  function loadState() {
+    const fallback = { schemaVersion: SCHEMA_VERSION, label: defaultLabel(), saved: [] };
+    try {
+      const raw = localStorage.getItem(STATE_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return fallback;
+      return {
+        schemaVersion: SCHEMA_VERSION,
+        label: sanitizeLabel(parsed.label),
+        saved: sanitizeSaved(parsed.saved)
+      };
+    } catch {
+      return fallback;
+    }
+  }
+
+  function persistState() {
+    try {
+      localStorage.setItem(STATE_KEY, JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
+        label: state.label,
+        saved: state.saved
+      }));
+    } catch { /* Private browsing or storage full — keep working in memory. */ }
+  }
+
+  function parseHashLabel() {
+    const hash = location.hash.replace(/^#/, '');
+    if (!hash) return null;
+    const params = new URLSearchParams(hash);
+    const keyMap = { wash: 'wash', bleach: 'bleach', dry: 'dry', iron: 'iron', dc: 'dryclean' };
+    let found = false;
+    const parsed = { wash: null, bleach: null, dry: null, iron: null, dryclean: null, washBars: 0 };
+    for (const [k, cat] of Object.entries(keyMap)) {
+      const val = params.get(k);
+      if (val && byId[val] && byId[val].cat === cat) {
+        parsed[cat] = val;
+        found = true;
+      }
+    }
+    const bars = Number(params.get('bars'));
+    if (bars === 1 || bars === 2) parsed.washBars = bars;
+    return found ? parsed : null;
+  }
+
+  function buildShareUrl() {
+    const params = new URLSearchParams();
+    if (state.label.wash) params.set('wash', state.label.wash);
+    if (state.label.bleach) params.set('bleach', state.label.bleach);
+    if (state.label.dry) params.set('dry', state.label.dry);
+    if (state.label.iron) params.set('iron', state.label.iron);
+    if (state.label.dryclean) params.set('dc', state.label.dryclean);
+    if (state.label.washBars && byId[state.label.wash]?.numericTemp) {
+      params.set('bars', String(state.label.washBars));
+    }
+    const base = location.protocol === 'file:'
+      ? 'https://peterkuo.github.io/laundry-care/'
+      : location.origin + location.pathname;
+    const hashStr = params.toString();
+    return hashStr ? base + '#' + hashStr : base;
+  }
+
+  // Language initialization following webapp-kit priority rules
+  const languageSelect = el('language');
+  const helpDialog = el('helpDialog');
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+
+  function currentLang() {
+    return choice || detectLanguage(navigator.languages, navigator.language);
+  }
+
+  languageSelect.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    languageSelect.add(new Option(text.name, code));
+  }
+
+  // State
+  const state = loadState();
+  const hashLabel = parseHashLabel();
+  if (hashLabel) state.label = hashLabel;
+
+  let activeCat = 'wash';
+  let focusedSymId = state.label.wash || 'wash-30';
+  let toastTimer = 0;
+  let undoCallback = null;
+
+  // Safe Top-Layer Toast with optional Undo
+  function hideToast() {
+    const toast = el('toast');
+    if (!toast) return;
+    toast.classList.remove('show');
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+    undoCallback = null;
+    const undoBtn = el('toastUndo');
+    if (undoBtn) undoBtn.hidden = true;
+  }
+
+  function showToast(text, opts = {}) {
+    const toast = el('toast');
+    const toastText = el('toastText');
+    const undoBtn = el('toastUndo');
+    if (!toast || !toastText) return;
+    clearTimeout(toastTimer);
+    toastText.textContent = String(text ?? '');
+    undoCallback = typeof opts.onUndo === 'function' ? opts.onUndo : null;
+    if (undoBtn) {
+      undoBtn.hidden = !undoCallback;
+      undoBtn.textContent = ui('undo');
+    }
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    const ms = opts.durationMs || (undoCallback ? 4200 : 2000);
+    toastTimer = setTimeout(hideToast, ms);
+  }
+
+  el('toastUndo').onclick = () => {
+    const fn = undoCallback;
+    hideToast();
+    if (fn) fn();
+  };
+
+  function matchingPreset() {
+    return PRESETS.find(p =>
+      CAT_IDS.every(c => state.label[c] === p.label[c]) &&
+      ((!byId[state.label.wash]?.numericTemp) || state.label.washBars === p.label.washBars)
+    ) || null;
+  }
+
+  function buildPlainSummary() {
+    const parts = [];
+    const preset = matchingPreset();
+    parts.push(ui('guideHeader') + (preset ? ' — ' + locText(preset.name) : ''));
+    for (const cat of CATEGORIES) {
+      const symId = state.label[cat.id];
+      if (!symId) continue;
+      const sym = byId[symId];
+      let line = '• ' + locText(cat) + ': ' + locText(sym.name);
+      if (sym.numericTemp && state.label.washBars === 1) line += ' [' + ui('cycleGentle') + ']';
+      if (sym.numericTemp && state.label.washBars === 2) line += ' [' + ui('cycleDelicate') + ']';
+      parts.push(line);
+    }
+    return parts.length > 1 ? parts.join('\n') : '';
+  }
+
+  function renderLabelStrip() {
+    const strip = el('labelStrip');
+    strip.replaceChildren();
+    const preset = matchingPreset();
+    const hasAny = CAT_IDS.some(c => state.label[c]);
+    el('tagSubtitle').textContent = preset
+      ? locText(preset.name)
+      : (hasAny ? ui('customLabel') : '');
+
+    for (const cat of CATEGORIES) {
+      const symId = state.label[cat.id];
+      const sym = symId ? byId[symId] : null;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tag-slot' +
+        (activeCat === cat.id ? ' is-active' : '') +
+        (!sym ? ' is-empty' : '') +
+        (sym?.verdict === 'avoid' ? ' is-avoid' : '');
+      const bars = (cat.id === 'wash' && sym?.numericTemp) ? state.label.washBars : 0;
+      btn.innerHTML = renderSvg(sym ? sym.id : 'empty', bars);
+      const label = document.createElement('span');
+      label.className = 'slot-cat';
+      label.textContent = sym ? locText(sym.short) : locText(cat);
+      btn.append(label);
+      btn.setAttribute('aria-label', locText(cat) + ': ' + (sym ? locText(sym.name) : ui('emptySlot')));
+      btn.setAttribute('aria-pressed', activeCat === cat.id ? 'true' : 'false');
+      btn.onclick = () => {
+        activeCat = cat.id;
+        focusedSymId = sym?.id || SYMBOLS.find(s => s.cat === cat.id).id;
+        renderAll();
+      };
+      strip.append(btn);
+    }
+  }
+
+  function renderTabs() {
+    const bar = el('categoryTabs');
+    bar.replaceChildren();
+    for (const cat of CATEGORIES) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cat-tab';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', activeCat === cat.id ? 'true' : 'false');
+      btn.innerHTML = categoryIcon(cat.id);
+      const span = document.createElement('span');
+      span.textContent = locText(cat);
+      btn.append(span);
+      btn.onclick = () => {
+        activeCat = cat.id;
+        focusedSymId = state.label[cat.id] || SYMBOLS.find(s => s.cat === cat.id).id;
+        renderAll();
+      };
+      bar.append(btn);
+    }
+  }
+
+  function makeSymCard(sym) {
+    const selected = state.label[sym.cat] === sym.id;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sym-card verdict-' + sym.verdict;
+    btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    const bars = (sym.cat === 'wash' && sym.numericTemp && selected) ? state.label.washBars : 0;
+    btn.innerHTML = renderSvg(sym.id, bars);
+    const name = document.createElement('span');
+    name.className = 'sym-name';
+    name.textContent = locText(sym.short);
+    btn.append(name);
+    btn.onclick = () => {
+      state.label[sym.cat] = sym.id;
+      if (sym.cat === 'wash' && !sym.numericTemp) state.label.washBars = 0;
+      focusedSymId = sym.id;
+      persistState();
+      renderAll();
+    };
+    return btn;
+  }
+
+  function renderGrid() {
+    const grid = el('symbolGrid');
+    grid.replaceChildren();
+    const list = SYMBOLS.filter(s => s.cat === activeCat);
+    if (activeCat === 'dry') {
+      for (const [grp, titleKey] of [['tumble', 'groupTumble'], ['natural', 'groupNatural']]) {
+        const title = document.createElement('div');
+        title.className = 'group-title';
+        title.textContent = ui(titleKey);
+        const wrap = document.createElement('div');
+        wrap.className = 'grid-cards';
+        for (const sym of list.filter(s => s.group === grp)) wrap.append(makeSymCard(sym));
+        grid.append(title, wrap);
+      }
+    } else {
+      const wrap = document.createElement('div');
+      wrap.className = 'grid-cards';
+      for (const sym of list) wrap.append(makeSymCard(sym));
+      grid.append(wrap);
+    }
+  }
+
+  function renderPresets() {
+    const wrap = el('presetList');
+    wrap.replaceChildren();
+    const active = matchingPreset();
+    for (const preset of PRESETS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'preset-btn' + (active?.id === preset.id ? ' is-active' : '');
+      btn.textContent = locText(preset.name);
+      btn.onclick = () => {
+        state.label = { ...preset.label };
+        focusedSymId = state.label[activeCat] || preset.label.wash;
+        persistState();
+        renderAll();
+        showToast(ui('presetLoaded') + ' ' + locText(preset.name));
+      };
+      wrap.append(btn);
+    }
+  }
+
+  function renderDetail() {
+    const sym = byId[focusedSymId] || byId[state.label[activeCat]] || SYMBOLS[0];
+    const bars = (sym.cat === 'wash' && sym.numericTemp && state.label.wash === sym.id)
+      ? state.label.washBars
+      : 0;
+    const glyph = el('detailGlyph');
+    glyph.className = 'detail-glyph verdict-' + sym.verdict;
+    glyph.innerHTML = renderSvg(sym.id, bars);
+
+    const verdictMap = {
+      safe: ui('verdictSafe'),
+      gentle: ui('verdictGentle'),
+      caution: ui('verdictCaution'),
+      avoid: ui('verdictAvoid')
+    };
+    const badge = el('detailVerdict');
+    badge.className = 'verdict-badge ' + sym.verdict;
+    badge.textContent = verdictMap[sym.verdict];
+
+    el('detailName').textContent = locText(sym.name);
+
+    const metaWrap = el('detailMeta');
+    metaWrap.replaceChildren();
+    for (const chip of (sym.meta[uiLang(currentLang())] || sym.meta.en || [])) {
+      const span = document.createElement('span');
+      span.className = 'meta-chip';
+      span.textContent = chip;
+      metaWrap.append(span);
+    }
+
+    let summary = locText(sym.summary);
+    if (bars === 1) summary += ' ' + ui('bar1Note');
+    if (bars === 2) summary += ' ' + ui('bar2Note');
+    el('detailSummary').textContent = summary;
+    el('detailTip').textContent = locText(sym.tip);
+
+    const showBars = sym.cat === 'wash' && sym.numericTemp && state.label.wash === sym.id;
+    el('cycleModifier').hidden = !showBars;
+    for (const b of [0, 1, 2]) {
+      const btn = el('bar' + b);
+      btn.setAttribute('aria-pressed', bars === b ? 'true' : 'false');
+    }
+  }
+
+  function renderSaved() {
+    el('savedCount').textContent = String(state.saved.length);
+    const list = el('savedList');
+    list.replaceChildren();
+    el('savedEmpty').hidden = state.saved.length > 0;
+    for (const item of state.saved) {
+      const li = document.createElement('li');
+      li.className = 'saved-item';
+      const loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.className = 'saved-load';
+      const title = document.createElement('span');
+      title.className = 'saved-title';
+      title.textContent = item.name;
+      const mini = document.createElement('span');
+      mini.className = 'saved-mini-icons';
+      for (const cat of CAT_IDS) {
+        if (!item.label[cat]) continue;
+        const wrap = document.createElement('span');
+        const b = (cat === 'wash' && byId[item.label[cat]]?.numericTemp) ? (item.label.washBars || 0) : 0;
+        wrap.innerHTML = renderSvg(item.label[cat], b);
+        mini.append(wrap);
+      }
+      loadBtn.append(title, mini);
+      loadBtn.onclick = () => {
+        state.label = sanitizeLabel(item.label);
+        focusedSymId = state.label[activeCat] || CAT_IDS.map(c => state.label[c]).find(Boolean) || 'wash-30';
+        persistState();
+        renderAll();
+        showToast(ui('tagLoaded') + ' ' + item.name);
+      };
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'saved-del';
+      delBtn.setAttribute('aria-label', ui('deleteAria') + ' ' + item.name);
+      delBtn.textContent = '×';
+      delBtn.onclick = () => {
+        const idx = state.saved.findIndex(x => x.id === item.id);
+        if (idx === -1) return;
+        const removed = state.saved.splice(idx, 1)[0];
+        persistState();
+        renderSaved();
+        showToast(ui('tagDeleted'), {
+          onUndo: () => {
+            state.saved.splice(idx, 0, removed);
+            persistState();
+            renderSaved();
+          }
+        });
+      };
+      li.append(loadBtn, delBtn);
+      list.append(li);
+    }
+  }
+
+  function renderAll() {
+    renderLabelStrip();
+    renderTabs();
+    renderGrid();
+    renderPresets();
+    renderDetail();
+    renderSaved();
+  }
+
+  function translate() {
+    const code = currentLang();
+    const t = messages[code] || messages.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = ui('appTitle');
+    el('appTitle').textContent = ui('appTitle');
+    el('version').textContent = RELEASE + ' · Beta';
+    const quick = el('langQuick');
+    quick.textContent = ui('langSwitch');
+    quick.setAttribute('aria-label', ui('langSwitchAria'));
+    languageSelect.options[0].textContent = t.auto;
+    languageSelect.value = choice || 'auto';
+    for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+    for (const node of document.querySelectorAll('[data-text]')) {
+      node.textContent = t[node.dataset.text] ?? messages.en[node.dataset.text] ?? '';
+    }
+    for (const node of document.querySelectorAll('[data-ui]')) {
+      const k = node.dataset.ui;
+      if (k.startsWith('help')) node.innerHTML = ui(k);
+      else node.textContent = ui(k);
+    }
+    el('garmentName').placeholder = ui('namePlaceholder');
+    const fb = el('feedback');
+    if (fb) {
+      const params = new URLSearchParams({ app: APP_SLUG, v: RELEASE, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    renderAll();
+  }
+
+  function setLangChoice(next) {
+    choice = matchLanguage(next);
+    try {
+      if (choice) localStorage.setItem(LANG_KEY, choice);
+      else localStorage.removeItem(LANG_KEY);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  }
+
+  languageSelect.onchange = () => setLangChoice(languageSelect.value);
+  el('langQuick').onclick = () => {
+    const next = uiLang(currentLang()) === 'zh-TW' ? 'en' : 'zh-TW';
+    setLangChoice(next);
+  };
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+  el('help').onclick = () => helpDialog.showModal();
+  document.addEventListener('keydown', event => {
+    if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      event.preventDefault();
+      if (!helpDialog.open) helpDialog.showModal();
+    }
+  });
+
+  // Wash bar modifier buttons
+  ['bar0', 'bar1', 'bar2'].forEach((id, b) => {
+    el(id).onclick = () => {
+      state.label.washBars = b;
+      persistState();
+      renderAll();
+    };
+  });
+
+  async function copyText(text) {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {}
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    ta.remove();
+    return ok;
+  }
+
+  el('copyGuide').onclick = async () => {
+    const text = buildPlainSummary();
+    if (!text) return showToast(ui('noSymbolsToCopy'));
+    await copyText(text);
+    showToast(ui('copied'));
+  };
+
+  el('shareLabel').onclick = async () => {
+    const summary = buildPlainSummary();
+    if (!summary) return showToast(ui('noSymbolsToCopy'));
+    const url = buildShareUrl();
+    const payload = summary + '\n' + url;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: ui('appTitle'), text: summary, url });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    await copyText(payload);
+    showToast(ui('sharedCopied'));
+  };
+
+  el('clearLabel').onclick = () => {
+    const prev = { ...state.label };
+    const hadAny = CAT_IDS.some(c => prev[c]);
+    if (!hadAny) return showToast(ui('cleared'));
+    state.label = { wash: null, bleach: null, dry: null, iron: null, dryclean: null, washBars: 0 };
+    persistState();
+    renderAll();
+    showToast(ui('cleared'), {
+      onUndo: () => {
+        state.label = prev;
+        persistState();
+        renderAll();
+      }
+    });
+  };
+
+  el('saveForm').onsubmit = event => {
+    event.preventDefault();
+    const name = el('garmentName').value.trim().slice(0, 40);
+    if (!name) return showToast(ui('savedNeedName'));
+    if (!CAT_IDS.some(c => state.label[c])) return showToast(ui('savedNeedSymbol'));
+    const item = {
+      id: 'tag-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+      name,
+      label: { ...state.label },
+      savedAt: new Date().toISOString().slice(0, 10)
+    };
+    state.saved.unshift(item);
+    el('garmentName').value = '';
+    persistState();
+    renderSaved();
+    showToast(ui('savedOk'));
+  };
+
+  el('exportJson').onclick = () => {
+    const data = {
+      app: APP_SLUG,
+      schemaVersion: SCHEMA_VERSION,
+      exportedAt: new Date().toISOString(),
+      saved: state.saved
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.download = APP_SLUG + '-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(ui('exported'));
+  };
+
+  el('importJsonBtn').onclick = () => el('importJsonFile').click();
+  el('importJsonFile').onchange = async event => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const rawList = Array.isArray(parsed) ? parsed : parsed?.saved;
+      const incoming = sanitizeSaved(rawList);
+      if (!incoming.length) return showToast(ui('importEmpty'));
+      const prev = state.saved.slice();
+      const existingKeys = new Set(state.saved.map(s => s.id));
+      let added = 0;
+      for (const item of incoming) {
+        if (!existingKeys.has(item.id)) {
+          state.saved.push(item);
+          existingKeys.add(item.id);
+          added++;
+        }
+      }
+      persistState();
+      renderSaved();
+      showToast(ui('imported').replace('{n}', String(added || incoming.length)), {
+        onUndo: () => {
+          state.saved = prev;
+          persistState();
+          renderSaved();
+        }
+      });
+    } catch {
+      showToast(ui('importFailed'));
+    }
+  };
+
+  // Global error safety net
+  window.addEventListener('hashchange', () => {
+    const updated = parseHashLabel();
+    if (!updated) return;
+    state.label = updated;
+    focusedSymId = updated[activeCat] || CAT_IDS.map(c => updated[c]).find(Boolean) || 'wash-30';
+    renderAll();
+  });
+  window.addEventListener('error', () => showToast(ui('errorRecovered'), { durationMs: 3500 }));
+  window.addEventListener('unhandledrejection', () => showToast(ui('errorRecovered'), { durationMs: 3500 }));
+
+  translate();
+})();
+</script>
+</body>
+</html>
